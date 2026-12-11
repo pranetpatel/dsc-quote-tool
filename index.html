@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote builder</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--navy:#1f3a5f;--bg:light-dark(#ffffff,#0f1724);--ink:light-dark(#14202f,#e8edf4);--mut:light-dark(#5b6676,#9aa6b6);
+--fld:light-dark(#f2f3f6,#1a2535);--line:light-dark(#dfe3ea,#2a3648);--card:light-dark(#ffffff,#141e2d);--acc:#ff4f00;--ok:light-dark(#0b7a3b,#4ade80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff}
+.bar{max-width:1240px;margin:0 auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:#c9d4e3;font-size:15px}
+.tabs{display:flex;gap:4px;margin-top:16px}
+.tabs button{border:0;background:transparent;color:#c9d4e3;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.topact{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px}
+.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+section{margin-bottom:26px}
+h2{font-size:14px;font-weight:700;color:light-dark(var(--navy),#9cc0ee);margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid light-dark(var(--navy),#2f4a70)}
+label.f{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:3px;background:var(--fld);border:1px solid transparent;border-radius:8px;padding:10px 11px;font-size:16px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+textarea{resize:vertical;min-height:70px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0 12px}
+.ticks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.ticks label{display:inline-flex;align-items:center;gap:7px;background:var(--fld);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;min-height:40px;border:1px solid transparent}
+.ticks input{width:17px;height:17px;accent-color:var(--navy);margin:0}
+.ticks label:has(input:checked){border-color:light-dark(var(--navy),#7aa7e0);background:light-dark(#e6edf7,#203450)}
+.cap{font-size:13px;color:var(--mut);margin:2px 0 4px}
+.panel{position:sticky;top:12px}
+@media(max-width:960px){.panel{position:static}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.find{display:flex;gap:8px}
+.find input{flex:1;background:var(--fld);border:1px solid transparent;border-radius:10px;padding:12px 13px;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:thin}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:38px}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.fam{margin-top:4px}
+.fam select{background:var(--fld);border:0;border-radius:8px;padding:9px 10px;font-size:15px;width:100%}
+.results{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.res:last-child{border-bottom:0}
+.res b{font-size:15px}
+.res .n{font-size:14px;color:var(--mut)}
+.res .meta{font-size:12px;color:var(--mut)}
+.add{border:0;background:var(--navy);color:#fff;border-radius:9px;padding:8px 14px;min-height:40px;min-width:64px;font-weight:600;cursor:pointer}
+.add.in{background:light-dark(#e6edf7,#203450);color:light-dark(var(--navy),#cfe0f7)}
+.more{padding:10px 12px;font-size:13px;color:var(--mut)}
+.lines{display:flex;flex-direction:column;gap:8px}
+.ln{display:grid;grid-template-columns:24px minmax(0,1fr) 112px 96px auto;gap:8px;align-items:center;padding:8px;border-radius:10px;background:var(--fld)}
+.ln .no{font-size:13px;color:var(--mut);text-align:center}
+.ln input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:8px 9px;font-size:16px}
+.ln .amt{grid-column:2;font-size:13px;color:var(--mut)}
+.qty{display:flex;align-items:center}
+.qty button{width:34px;height:40px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;line-height:1}
+.qty button:first-child{border-radius:7px 0 0 7px}.qty button:last-child{border-radius:0 7px 7px 0}
+.qty input{border-radius:0;text-align:center;padding:8px 2px;border-left:0;border-right:0;height:40px}
+.lnbtn{display:flex;gap:2px}
+.lnbtn button{width:32px;height:40px;border:0;background:transparent;cursor:pointer;color:var(--mut);font-size:16px;border-radius:6px}
+.lnbtn button:hover{background:var(--line)}
+@media(max-width:560px){.ln{grid-template-columns:20px minmax(0,1fr) auto}.ln .desc{grid-column:2/4}.ln .qty{grid-column:2}.ln .pr{grid-column:3;grid-row:2}.ln .lnbtn{grid-column:2/4;justify-content:flex-end}.ln .amt{grid-column:2/4}}
+.empty{padding:22px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px;font-size:15px}
+.rowact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn2{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.tot{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.tr{display:flex;justify-content:space-between;padding:3px 0;font-size:15px;color:var(--mut)}
+.tr.big{color:var(--ink);font-size:24px;font-weight:700;padding-top:8px}
+.go{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.primary{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:13px 20px;min-height:48px;font-weight:700;font-size:16px;cursor:pointer}
+.primary:disabled{opacity:.6;cursor:progress}
+.lock{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:10px}
+.lock input{width:18px;height:18px;accent-color:var(--navy)}
+.msg{font-size:14px;margin-top:8px;min-height:20px}
+.msg.ok{color:var(--ok)}.msg.err{color:#d93025}
+.msg a{color:inherit;font-weight:600}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,35,.5)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:18px}
+.db{padding:16px;max-height:70vh;overflow:auto}
+.x{border:0;background:transparent;font-size:22px;cursor:pointer;width:44px;height:44px}
+.sq{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sq small{display:block;color:var(--mut)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.add,.primary,.chips button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1>Quote builder</h1>
+      <p class="sub">Fill in the job, add the equipment, download the quote as a PDF.</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-alarm" aria-selected="true">Burglar alarm</button>
+        <button role="tab" id="tab-cctv" aria-selected="false">CCTV</button>
+      </div>
+    </div>
+    <div class="topact">
+      <button class="ghost" id="b-new">New quote</button>
+      <button class="ghost" id="b-saved">Saved quotes</button>
+      <button class="ghost" id="b-prices">Price list</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="left">
+    <!-- ALARM FORM -->
+    <div id="form-alarm">
+      <section>
+        <h2>Site / premises details</h2>
+        <div class="g2">
+          <label class="f">Site address<input data-k="site_address" autocomplete="off"></label>
+          <label class="f">Site contact<input data-k="site_contact" autocomplete="off"></label>
+        </div>
+        <p class="cap">Premises type</p>
+        <div class="ticks" id="ptype"></div>
+        <div class="g5">
+          <label class="f">No. of floors<input data-k="floors" inputmode="numeric"></label>
+          <label class="f">Approx. area<input data-k="area"></label>
+          <label class="f">Entry doors<input data-k="entry_doors" inputmode="numeric"></label>
+          <label class="f">Windows<input data-k="windows" inputmode="numeric"></label>
+          <label class="f">Pets on premises?<input data-k="pets"></label>
+        </div>
+      </section>
+      <section>
+        <h2>System requirements</h2>
+        <p class="cap">System type</p>
+        <div class="ticks" id="sys"></div>
+        <p class="cap">Monitoring</p>
+        <div class="ticks" id="mon"></div>
+        <p class="cap">Detection / protection required <span class="hint">(ticked for you as you add equipment)</span></p>
+        <div class="ticks" id="req"></div>
+        <label class="f">Additional requirements / remarks<textarea data-k="remarks"></textarea></label>
+      </section>
+      <section>
+        <h2>Site survey</h2>
+        <div class="g3">
+          <label class="f">Survey date<input data-k="survey_date"></label>
+          <label class="f">Surveyed by<input data-k="surveyed_by"></label>
+          <label class="f">Est. installation duration<input data-k="install_duration"></label>
+        </div>
+      </section>
+    </div>
+
+    <!-- CCTV FORM -->
+    <div id="form-cctv" hidden>
+      <section>
+        <h2>Quotation</h2>
+        <div class="g2">
+          <label class="f">Quote no.<input data-k="quote_number"></label>
+          <label class="f">Date<input data-k="quote_date"></label>
+        </div>
+        <label class="f">Project description / scope of work<textarea data-k="project_scope"></textarea></label>
+      </section>
+    </div>
+
+    <section>
+      <h2>Add equipment</h2>
+      <div class="find"><input id="q" type="search" placeholder="Search by model or name, e.g. HS2032, keypad, PG9914" autocomplete="off" aria-label="Search products"></div>
+      <div class="chips" id="cats"></div>
+      <div class="fam"><select id="fam" aria-label="Product family"></select></div>
+      <div class="results" id="results"></div>
+    </section>
+  </div>
+
+  <div class="panel">
+    <div class="card">
+      <h2 id="qtitle">Equipment &amp; services</h2>
+      <div class="lines" id="lines"></div>
+      <div class="rowact">
+        <button class="btn2" id="b-custom">+ Add your own line</button>
+      </div>
+
+      <div id="pay-alarm">
+        <div class="g3" style="margin-top:16px">
+          <label class="f">Discount (%)<input data-k="discount_pct" inputmode="decimal"></label>
+          <label class="f">Installation / labour ($)<input data-k="labour" inputmode="decimal"></label>
+          <label class="f">Tax / HST (%)<input data-k="tax_pct" inputmode="decimal"></label>
+          <label class="f">Deposit (%)<input data-k="adv_pct" inputmode="decimal"></label>
+          <label class="f">Warranty period<input data-k="warranty"></label>
+          <label class="f">Annual maintenance<input data-k="amc"></label>
+        </div>
+        <label class="f">Additional notes<textarea data-k="notes"></textarea></label>
+      </div>
+      <div id="pay-cctv" hidden>
+        <div class="g2" style="margin-top:16px">
+          <label class="f">HST / sales tax (%)<input data-k="hst_pct" inputmode="decimal"></label>
+          <div class="ticks" style="align-self:end"><label><input type="checkbox" data-k="line_tax">Show tax on each line</label></div>
+        </div>
+        <label class="f">Inclusions, exclusions &amp; assumptions<textarea data-k="inclusions"></textarea></label>
+        <label class="f">Payment terms / warranty / validity<textarea data-k="terms"></textarea></label>
+      </div>
+      <div class="g2">
+        <label class="f">Customer name (acceptance)<input data-k="acc_name" class="acc"></label>
+        <label class="f">Acceptance date<input data-k="acc_date" class="acc" placeholder="Leave blank for the customer"></label>
+      </div>
+
+      <div class="tot" id="tot"></div>
+      <div class="go">
+        <button class="primary" id="b-pdf">Download PDF</button>
+        <button class="btn2" id="b-save">Save quote</button>
+      </div>
+      <label class="lock"><input type="checkbox" id="lock">Lock the PDF so the fields can't be edited</label>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <div class="dh"><h3 id="dlg-t"></h3><button class="x" id="dlg-x" aria-label="Close">×</button></div>
+  <div class="db" id="dlg-b"></div>
+</dialog>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="catalog.js"></script>
+<script src="fill.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
